@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>I Etapa - Interclasses 2026 - Etec de Bragança Paulista</title>
+    <style>
+        :root { --primary: #1F4E78; --danger: #e74c3c; --success: #27ae60; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); min-height: 85vh; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 15px; margin-bottom: 20px; }
+        h1 { font-size: 18px; color: var(--primary); text-transform: uppercase; margin: 0; cursor: pointer; }
+        .admin-only { display: none !important; }
+        body.is-admin .admin-only { display: block !important; }
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
+        .tab-btn { padding: 12px 20px; border: none; background: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th { background: var(--primary); color: white; padding: 10px; font-size: 11px; }
+        td { padding: 8px; border: 1px solid #eee; text-align: center; font-size: 13px; }
+        .card { background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        .bracket-row { background: #f9f9f9; padding: 15px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+        .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 10px; }
+        .btn-win { background: var(--success); color: white; margin-left: 5px; }
+        .btn-win:disabled { background: #ccc; cursor: not-allowed; }
+        .winner-label { color: var(--success); font-weight: bold; font-size: 12px; }
+    </style>
+</head>
+<body id="b">
+
+<div class="container">
+    <header>
+        <h1 onclick="bk()">I Etapa - Interclasses 2026 - Etec BP</h1>
+        <div id="l-z">
+            <input type="password" id="pw" placeholder="Senha">
+            <button onclick="lg()" style="background:var(--primary); color:white; border:none; padding:8px; cursor:pointer;">OK</button>
+        </div>
+        <div class="admin-only" style="color:var(--danger); font-weight:bold;">MODO ARBITRAGEM</div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="tab(event, 'p-placar')">CLASSIFICAÇÃO</button>
+        <button class="tab-btn admin-only" onclick="tab(event, 'p-chaves')">CHAVEAMENTO E JOGOS</button>
+        <button class="tab-btn admin-only" onclick="tab(event, 'p-config')">HISTÓRICO</button>
+    </nav>
+
+    <div id="p-placar" class="panel active">
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th>Turma</th><th>Vôlei M</th><th>Vôlei F</th><th>Hand M</th><th>Hand F</th><th>Xadrez</th><th>Cubo</th><th>Quiz</th><th>Total</th></tr>
+                </thead>
+                <tbody id="r-placar"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="p-chaves" class="panel admin-only">
+        <div class="card">
+            <label>Modalidade:</label>
+            <select id="curMod" style="margin-bottom:10px; padding:5px;">
+                <option value="vm">Vôlei Masc</option><option value="vf">Vôlei Fem</option>
+                <option value="hm">Hand Masc</option><option value="hf">Hand Fem</option>
+                <option value="xd">Xadrez</option><option value="cb">Cubo</option><option value="qz">Quiz</option>
+            </select>
+            <div id="g-s" class="grid"></div>
+            <button onclick="sz()" style="background:var(--primary); color:white; border:none; padding:12px; width:100%; margin-top:15px; cursor:pointer; font-weight:bold;">INICIAR NOVO TORNEIO</button>
+        </div>
+        <div id="area-j"></div>
+        <div id="next-phase" class="card" style="display:none; border-top: 5px solid var(--success);">
+            <strong>Avançam:</strong> <span id="pool-v"></span>
+            <button id="btnNext" onclick="pPhase()" style="background:var(--success); color:white; border:none; padding:10px; margin-top:10px; width:100%; cursor:pointer;">CRIAR PRÓXIMA FASE</button>
+        </div>
+    </div>
+
+    <div id="p-config" class="panel admin-only">
+        <div id="r-logs"></div>
+        <button onclick="rst()" style="margin-top:40px; color:red; border:none; background:none; cursor:pointer;">[Reset Total]</button>
+    </div>
+</div>
+
+<script>
+    const K = "admin123";
+    const T = ["3º ADM", "3º DS", "2º ADM", "2º DS", "2º RH", "2º LOG", "1º ADM", "1º DS", "1º RH", "1º LOG"];
+    let db = JSON.parse(localStorage.getItem('it_2026_final_v6')) || [];
+    let winners = [];
+    let currentPool = [];
+    let cCount = 0;
+
+    function lg() { if(document.getElementById('pw').value === K) adm(); else alert("Senha Incorreta"); }
+    function bk() { cCount++; if(cCount>=5) adm(); }
+    function adm() { document.getElementById('b').classList.add('is-admin'); document.getElementById('l-z').style.display='none'; }
+    function tab(e, id) { 
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); 
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active')); 
+        document.getElementById(id).classList.add('active'); 
+        e.currentTarget.classList.add('active'); 
+    }
+
+    function sz() {
+        let p = []; document.querySelectorAll('.c-s:checked').forEach(c => p.push(c.value));
+        if(p.length < 2) return alert("Selecione no mínimo 2 turmas");
+        p.sort(() => Math.random() - 0.5);
+        currentPool = p;
+        winners = [];
+        document.getElementById('next-phase').style.display = "none";
+        renderMatches(p);
+    }
+
+    function renderMatches(list) {
+        let h = "<h3>Confrontos Gerados:</h3>";
+        let isFinal = list.length === 2;
+        
+        for(let i=0; i<list.length; i+=2) {
+            let t1 = list[i], t2 = list[i+1] || "BYE";
+            h += `<div class="bracket-row" id="match-${i}">
+                <span><b>${t1}</b> vs <b>${t2}</b></span>
+                <div class="actions">
+                    <button class="btn btn-win" onclick="regWin(this, '${t1}', '${t2}', ${list.length})">${t1} VENCEU</button>
+                    ${t2 !== "BYE" ? `<button class="btn btn-win" onclick="regWin(this, '${t2}', '${t1}', ${list.length})">${t2} VENCEU</button>` : ''}
+                </div>
+            </div>`;
+            if(t2 === "BYE") winners.push(t1);
+        }
+        document.getElementById('area-j').innerHTML = h;
+    }
+
+    function regWin(btn, ganhou, perdeu, totalTeams) {
+        const parent = btn.parentElement;
+        // Desativa todos os botões do confronto para evitar duplo clique
+        parent.querySelectorAll('button').forEach(b => b.disabled = true);
+        parent.innerHTML = `<span class="winner-label">VENCEDOR: ${ganhou}</span>`;
+        
+        winners.push(ganhou);
+        let mod = document.getElementById('curMod').value;
+
+        // Lógica de pontos baseada na fase
+        let status = 'participou';
+        if(totalTeams === 2) status = 'vice'; // Perdeu a final
+        else if(totalTeams === 3 || totalTeams === 4) status = 'bronze'; // Perdeu a semi
+
+        if(perdeu !== "BYE") {
+            db.push({ id: Date.now(), t: perdeu, mod: mod, stat: status });
+        }
+        
+        document.getElementById('next-phase').style.display = "block";
+        document.getElementById('pool-v').innerText = winners.join(", ");
+        save();
+    }
+
+    function pPhase() {
+        if(winners.length === 1) {
+            db.push({ id: Date.now(), t: winners[0], mod: document.getElementById('curMod').value, stat: 'campeao' });
+            save();
+            alert("Torneio Finalizado! Campeão: " + winners[0]);
+            document.getElementById('area-j').innerHTML = "<h4>Torneio Concluído</h4>";
+            document.getElementById('next-phase').style.display = "none";
+        } else {
+            let nextList = [...winners];
+            winners = []; // Limpa para a nova fase
+            renderMatches(nextList);
+            document.getElementById('pool-v').innerText = "";
+            document.getElementById('next-phase').style.display = "none";
+        }
+    }
+
+    function up() {
+        let s = {}; T.forEach(x => s[x] = {vm:0, vf:0, hm:0, hf:0, xd:0, cb:0, qz:0});
+        db.forEach(l => {
+            let pts = 4;
+            if(l.stat === 'campeao') pts = 10;
+            else if(l.stat === 'vice') pts = 8;
+            else if(l.stat === 'bronze') pts = 6;
+            if(s[l.t]) s[l.t][l.mod] = Math.max(s[l.t][l.mod], pts);
+        });
+
+        const b = document.getElementById('r-placar'); b.innerHTML = "";
+        [...T].sort((x,y) => tt(s[y]) - tt(s[x])).forEach(x => {
+            let v = s[x];
+            b.innerHTML += `<tr><td style="text-align:left"><b>${x}</b></td><td>${v.vm}</td><td>${v.vf}</td><td>${v.hm}</td><td>${v.hf}</td><td>${v.xd}</td><td>${v.cb}</td><td>${v.qz}</td><td style="font-weight:bold; color:var(--primary)">${tt(v)}</td></tr>`;
+        });
+
+        const lg = document.getElementById('r-logs'); lg.innerHTML = "<h3>Histórico</h3>";
+        db.forEach(l => {
+            lg.innerHTML += `<div style="padding:8px; border-bottom:1px solid #eee; font-size:12px;"><b>${l.t}</b> - ${l.mod.toUpperCase()} (${l.stat}) <button onclick="dl(${l.id})" style="color:red; background:none; border:none; cursor:pointer; float:right;">[X]</button></div>`;
+        });
+    }
+
+    function tt(o) { return Object.values(o).reduce((a,b) => a+b, 0); }
+    function save() { localStorage.setItem('it_2026_final_v6', JSON.stringify(db)); up(); }
+    function dl(id) { if(confirm("Remover?")) { db = db.filter(x => x.id !== id); save(); } }
+    function rst() { if(confirm("REINICIAR TUDO?")) { localStorage.clear(); location.reload(); } }
+
+    window.onload = () => {
+        const g = document.getElementById('g-s');
+        T.forEach(t => g.innerHTML += `<label><input type="checkbox" class="c-s" value="${t}"> ${t}</label>`);
+        up();
+    };
+</script>
+</body>
+</html>

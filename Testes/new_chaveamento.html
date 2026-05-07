@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Etapa - Interclasses 2026 - Etec de Bragança Paulista</title>
+    <style>
+        :root { --primary: #1F4E78; --accent: #2c3e50; --danger: #e74c3c; --success: #27ae60; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); min-height: 500px; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 20px; margin-bottom: 25px; }
+        h1 { font-size: 18px; color: var(--primary); text-transform: uppercase; margin: 0; }
+        .login-box { display: flex; gap: 8px; }
+        .login-box input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 130px; }
+        .admin-view { display: none; }
+        .nav-tabs { display: flex; gap: 5px; margin-bottom: 25px; border-bottom: 1px solid #ddd; }
+        .tab-link { padding: 12px 24px; border: none; background: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent; }
+        .tab-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--primary); color: white; padding: 12px; font-size: 12px; }
+        td { padding: 12px; border: 1px solid #eee; text-align: center; font-size: 14px; }
+        .card { background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .btn { padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; text-transform: uppercase; }
+        .btn-main { background: var(--primary); color: white; width: 100%; }
+        .match-row { display: flex; justify-content: space-between; align-items: center; background: #fdfdfd; padding: 15px; border: 1px solid #eee; margin-bottom: 8px; }
+        .winner-tag { color: var(--success); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>I Etapa - Interclasses 2026 - Etec de Bragança Paulista</h1>
+        <div id="auth-section" class="login-box">
+            <input type="password" id="pass-key" placeholder="Senha Mesa">
+            <button class="btn" onclick="authorize()" style="padding: 8px 15px; font-size: 11px; background: var(--primary); color:white;">Entrar</button>
+        </div>
+        <div id="admin-status" class="admin-view" style="font-weight: bold; color: var(--danger);">PAINEL MESA OFICIAL</div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-link active" onclick="navigate(event, 'view-placar')">CLASSIFICAÇÃO</button>
+        <button class="tab-link admin-view" onclick="navigate(event, 'view-sorteio')">CHAVEAMENTO</button>
+        <button class="tab-link admin-view" onclick="navigate(event, 'view-sumula')">LANÇAR PONTOS</button>
+        <button class="tab-link admin-view" onclick="navigate(event, 'view-config')">GERENCIAR</button>
+    </nav>
+
+    <div id="view-placar" class="panel active">
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th>Turma</th><th>Vôlei M</th><th>Vôlei F</th><th>Hand M</th><th>Hand F</th><th>Xadrez</th><th>Cubo</th><th>Quiz</th><th>Total</th></tr>
+                </thead>
+                <tbody id="placar-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="view-sorteio" class="panel admin-view">
+        <div class="card">
+            <label>Sorteio de Confrontos:</label>
+            <div id="sorteio-check-grid" class="grid"></div>
+            <button class="btn btn-main" style="margin-top:20px" onclick="execSorteio()">Gerar Chaves</button>
+        </div>
+        <div id="bracket-output"></div>
+    </div>
+
+    <div id="view-sumula" class="panel admin-view">
+        <div class="card">
+            <div class="grid">
+                <div><label>Modalidade</label><select id="entry-mod"><option value="vm">Vôlei M</option><option value="vf">Vôlei F</option><option value="hm">Hand M</option><option value="hf">Hand F</option><option value="xd">Xadrez</option><option value="cb">Cubo</option><option value="qz">Quiz</option></select></div>
+                <div><label>🥇 1º (10pts)</label><select id="p1"></select></div>
+                <div><label>🥈 2º (8pts)</label><select id="p2"></select></div>
+                <div><label>🥉 3º (6pts)</label><select id="p3"></select></div>
+            </div>
+            <div style="margin-top:20px"><label>Participação (4pts):</label><div id="part-grid" class="grid"></div></div>
+            <hr>
+            <div class="grid">
+                <div><label>Penalidade</label><input type="number" id="p-val" value="0"></div>
+                <div><label>Turma</label><select id="p-team"></select></div>
+            </div>
+            <button class="btn btn-main" style="margin-top:20px" onclick="commit()">Gravar Súmula</button>
+        </div>
+    </div>
+
+    <div id="view-config" class="panel admin-view">
+        <div class="card">
+            <h3>Histórico</h3>
+            <div id="logs"></div>
+            <button class="btn" style="width:100%; margin-top:30px; background:#ddd;" onclick="fullReset()">Reset Geral</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const KEY = "admin123";
+    const TURMAS = ["3º ADM", "3º DS", "2º ADM", "2º DS", "2º RH", "2º LOG", "1º ADM", "1º DS", "1º RH", "1º LOG"];
+    let db = JSON.parse(localStorage.getItem('inter_db_final')) || [];
+
+    function authorize() {
+        if(document.getElementById('pass-key').value === KEY) {
+            document.querySelectorAll('.admin-view').forEach(e => e.style.display = 'block');
+            document.getElementById('auth-section').style.display = 'none';
+        } else { alert("Acesso Negado"); }
+    }
+
+    function navigate(e, id) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-link').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        e.currentTarget.classList.add('active');
+    }
+
+    function commit() {
+        const parts = [];
+        document.querySelectorAll('.p-chk:checked').forEach(c => parts.push(c.value));
+        db.push({
+            id: Date.now(), mod: document.getElementById('entry-mod').value,
+            p1: document.getElementById('p1').value, p2: document.getElementById('p2').value, p3: document.getElementById('p3').value,
+            parts, penalty: parseInt(document.getElementById('p-val').value) || 0, pTeam: document.getElementById('p-team').value
+        });
+        localStorage.setItem('inter_db_final', JSON.stringify(db));
+        update();
+        alert("Salvo!");
+    }
+
+    function update() {
+        let scores = {};
+        TURMAS.forEach(t => scores[t] = {vm:0, vf:0, hm:0, hf:0, xd:0, cb:0, qz:0, p:0});
+        db.forEach(l => {
+            l.parts.forEach(t => scores[t][l.mod] = 4);
+            if(l.p1) scores[l.p1][l.mod] = 10;
+            if(l.p2) scores[l.p2][l.mod] = 8;
+            if(l.p3) scores[l.p3][l.mod] = 6;
+            if(l.pTeam) scores[l.pTeam].p += l.penalty;
+        });
+
+        const b = document.getElementById('placar-body');
+        b.innerHTML = "";
+        [...TURMAS].sort((x,y) => total(scores[y]) - total(scores[x])).forEach(t => {
+            const s = scores[t];
+            b.innerHTML += `<tr><td style="text-align:left"><b>${t}</b></td><td>${s.vm}</td><td>${s.vf}</td><td>${s.hm}</td><td>${s.hf}</td><td>${s.xd}</td><td>${s.cb}</td><td>${s.qz}</td><td style="color:var(--primary); font-weight:bold">${total(s)}</td></tr>`;
+        });
+
+        const lg = document.getElementById('logs');
+        lg.innerHTML = db.map(l => `<div style="padding:10px; border-bottom:1px solid #eee;">${l.mod}: 1º ${l.p1} <button onclick="del(${l.id})" style="color:red; background:none; border:none; cursor:pointer;">[X]</button></div>`).join("");
+    }
+
+    function total(o) { return Object.values(o).reduce((a,b) => a+b, 0); }
+    function del(id) { db = db.filter(x => x.id !== id); localStorage.setItem('inter_db_final', JSON.stringify(db)); update(); }
+    function fullReset() { if(confirm("Zerar?")) { localStorage.clear(); location.reload(); } }
+
+    function execSorteio() {
+        let p = []; document.querySelectorAll('.s-chk:checked').forEach(c => p.push(c.value));
+        if(p.length < 2) return alert("Mínimo 2");
+        p.sort(() => Math.random() - 0.5);
+        let h = "<h3>Chaves</h3>";
+        for(let i=0; i<p.length; i+=2) h += `<div class="match-row">${p[i]} vs ${p[i+1] || 'AVANÇA'}</div>`;
+        document.getElementById('bracket-output').innerHTML = h;
+    }
+
+    window.onload = () => {
+        const s1 = document.getElementById('p1'), s2 = document.getElementById('p2'), s3 = document.getElementById('p3'), 
+              pt = document.getElementById('p-team'), sg = document.getElementById('sorteio-check-grid'), pg = document.getElementById('part-grid');
+        TURMAS.forEach(t => {
+            const o = `<option value="${t}">${t}</option>`;
+            s1.innerHTML += o; s2.innerHTML += o; s3.innerHTML += o; pt.innerHTML += o;
+            sg.innerHTML += `<label><input type="checkbox" class="s-chk" value="${t}"> ${t}</label>`;
+            pg.innerHTML += `<label><input type="checkbox" class="p-chk" value="${t}"> ${t}</label>`;
+        });
+        s1.value = s2.value = s3.value = pt.value = "";
+        update();
+    };
+</script>
+</body>
+</html>

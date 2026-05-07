@@ -1,0 +1,23 @@
+<div class="header">
+    <h1>Interclasses 2026 - Etec BP</h1>
+    <div id="loginArea">
+        <input type="password" id="inputSenha" placeholder="Senha Admin" style="width: 120px; margin-bottom: 0; padding: 5px;">
+        <button class="btn-login" onclick="verificarSenha()">🔓 Entrar</button>
+    </div>
+    <span class="admin-only" id="badgeAdmin" style="color:var(--danger); font-weight:bold;">MODO MESA</span>
+</div>
+
+<script>
+    // Altere a função de login para esta:
+    function verificarSenha() {
+        const campoSenha = document.getElementById('inputSenha');
+        if (campoSenha.value === SENHA) {
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+            document.getElementById('loginArea').style.display = 'none';
+            alert("Acesso liberado!");
+        } else {
+            alert("Senha incorreta!");
+            campoSenha.value = "";
+        }
+    }
+</script>

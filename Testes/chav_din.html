@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Etapa - Interclasses 2026 - Etec de Bragança Paulista</title>
+    <style>
+        :root { --primary: #1F4E78; --danger: #e74c3c; --success: #27ae60; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); min-height: 80vh; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 15px; margin-bottom: 20px; }
+        h1 { font-size: 18px; color: var(--primary); text-transform: uppercase; margin: 0; cursor: pointer; user-select: none; }
+        
+        /* Sistema de Visibilidade Admin */
+        .admin-only { display: none !important; }
+        body.is-admin .admin-only { display: block !important; }
+        body.is-admin .tab-btn.admin-only { display: inline-block !important; }
+        body.is-admin #l-z { display: none !important; }
+
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
+        .tab-btn { padding: 12px 20px; border: none; background: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th { background: var(--primary); color: white; padding: 10px; font-size: 11px; }
+        td { padding: 8px; border: 1px solid #eee; text-align: center; font-size: 13px; }
+        .card { background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 11px; }
+        .btn-main { background: var(--primary); color: white; width: 100%; }
+        .bracket-row { background: #f9f9f9; padding: 15px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+        .sumula-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .modal-content { background: #fff; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 8px; }
+        .atleta-row { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 10px; margin-bottom: 5px; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body id="pageBody">
+
+<div class="container">
+    <header>
+        <h1 id="mainTitle" onclick="forcarAdmin()">I Etapa - Interclasses 2026 - Etec BP</h1>
+        <div id="l-z">
+            <input type="password" id="pw" placeholder="Senha">
+            <button onclick="valida()" style="background: var(--primary); color:white; border:none; padding:8px; border-radius:4px; cursor:pointer;">OK</button>
+        </div>
+        <div class="admin-only" style="color: var(--danger); font-weight: bold;">[MODO ARBITRAGEM ATIVO]</div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="tab(event, 'p-placar')">CLASSIFICAÇÃO</button>
+        <button class="tab-btn admin-only" onclick="tab(event, 'p-chaves')">JOGOS / SÚMULAS</button>
+        <button class="tab-btn admin-only" onclick="tab(event, 'p-config')">HISTÓRICO</button>
+    </nav>
+
+    <div id="p-placar" class="panel active">
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th>Turma</th><th>Vôlei M</th><th>Vôlei F</th><th>Hand M</th><th>Hand F</th><th>Xadrez</th><th>Cubo</th><th>Quiz</th><th>Total</th></tr>
+                </thead>
+                <tbody id="r-placar"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="p-chaves" class="panel admin-only">
+        <div class="card">
+            <label>1. Selecione as Turmas:</label>
+            <div id="g-s" class="grid" style="margin-top:10px"></div>
+            <button class="btn btn-main" style="margin-top:15px" onclick="sortear()">GERAR CONFRONTOS</button>
+        </div>
+        <div id="area-j"></div>
+    </div>
+
+    <div id="p-config" class="panel admin-only">
+        <div class="card">
+            <h3>Súmulas Registradas</h3>
+            <div id="r-logs"></div>
+            <button onclick="limpar()" style="margin-top:40px; color:red; border:none; background:none; cursor:pointer; font-weight:bold;">[ZERAR TUDO]</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="sumula-modal">
+    <div class="modal-content">
+        <h2 id="m-titulo" style="color: var(--primary); margin-top:0;">Súmula</h2>
+        <div class="grid">
+            <div>Modalidade:<br><select id="m-mod"><option value="vm">Vôlei M</option><option value="vf">Vôlei F</option><option value="hm">Hand M</option><option value="hf">Hand F</option><option value="xd">Xadrez</option><option value="cb">Cubo</option><option value="qz">Quiz</option></select></div>
+            <div>Resultado:<br><select id="m-pos"><option value="1">1º Lugar (10 pts)</option><option value="2">2º Lugar (8 pts)</option><option value="3">3º Lugar (6 pts)</option><option value="0">Participação (4 pts)</option></select></div>
+        </div>
+        <hr>
+        <div id="m-jogadores">
+            <h3>Escalação e Punições</h3>
+            <div id="listaAtletas"></div>
+        </div>
+        <button class="btn btn-main" style="background: var(--success); margin-top:20px" onclick="salvarSumula()">SALVAR E COMPUTAR PONTOS</button>
+        <button class="btn" style="background: #ccc; margin-top:10px" onclick="fecharModal()">FECHAR</button>
+    </div>
+</div>
+
+<script>
+    const KEY = "admin123";
+    const TURMAS = ["3º ADM", "3º DS", "2º ADM", "2º DS", "2º RH", "2º LOG", "1º ADM", "1º DS", "1º RH", "1º LOG"];
+    let db = [];
+    let curTurma = "";
+    let contClicks = 0;
+
+    // Carregamento Seguro
+    try {
+        db = JSON.parse(localStorage.getItem('it_bp_2026_v5')) || [];
+    } catch(e) { db = []; }
+
+    function valida() {
+        if(document.getElementById('pw').value === KEY) liberar();
+        else alert("Senha Incorreta");
+    }
+
+    function liberar() {
+        document.body.classList.add('is-admin');
+        alert("Admin Liberado!");
+    }
+
+    function forcarAdmin() {
+        contClicks++;
+        if(contClicks >= 5) {
+            liberar();
+            contClicks = 0;
+        }
+    }
+
+    function tab(e, id) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        e.currentTarget.classList.add('active');
+    }
+
+    function sortear() {
+        let selecionadas = []; 
+        document.querySelectorAll('.chk-s:checked').forEach(c => selecionadas.push(c.value));
+        if(selecionadas.length < 2) return alert("Selecione ao menos 2 turmas");
+        
+        selecionadas.sort(() => Math.random() - 0.5);
+        let html = "<h3>Confrontos:</h3>";
+        for(let i=0; i<selecionadas.length; i+=2) {
+            let t1 = selecionadas[i], t2 = selecionadas[i+1] || "BYE";
+            html += `<div class="bracket-row">
+                <span><b>${t1}</b> vs <b>${t2}</b></span>
+                <div>
+                    <button class="btn" style="background:var(--success); color:white" onclick="abrirSumula('${t1}')">Súmula ${t1}</button>
+                    ${t2 !== "BYE" ? `<button class="btn" style="background:var(--success); color:white" onclick="abrirSumula('${t2}')">Súmula ${t2}</button>` : ''}
+                </div>
+            </div>`;
+        }
+        document.getElementById('area-j').innerHTML = html;
+    }
+
+    function abrirSumula(turma) {
+        curTurma = turma;
+        document.getElementById('m-titulo').innerText = "Súmula: " + turma;
+        let l = document.getElementById('listaAtletas');
+        l.innerHTML = "";
+        for(let i=1; i<=10; i++) {
+            l.innerHTML += `<div class="atleta-row">
+                <input type="text" placeholder="Nome Atleta ${i}" class="a-n">
+                <input type="number" placeholder="Nº" class="a-u">
+                <input type="text" placeholder="Punição/Obs" class="a-p">
+            </div>`;
+        }
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function salvarSumula() {
+        let atletas = [];
+        document.querySelectorAll('.atleta-row').forEach(r => {
+            let n = r.querySelector('.a-n').value;
+            if(n) atletas.push({nome: n, num: r.querySelector('.a-u').value, pun: r.querySelector('.a-p').value});
+        });
+        
+        db.push({
+            id: Date.now(), turma: curTurma, mod: document.getElementById('m-mod').value,
+            pos: document.getElementById('m-pos').value, atletas: atletas
+        });
+        
+        localStorage.setItem('it_bp_2026_v5', JSON.stringify(db));
+        fecharModal();
+        atualizarPlacar();
+    }
+
+    function atualizarPlacar() {
+        let placar = {}; TURMAS.forEach(t => placar[t] = {vm:0, vf:0, hm:0, hf:0, xd:0, cb:0, qz:0});
+        
+        db.forEach(l => {
+            let pts = 4;
+            if(l.pos == "1") pts = 10; else if(l.pos == "2") pts = 8; else if(l.pos == "3") pts = 6;
+            if(placar[l.turma]) placar[l.turma][l.mod] = Math.max(placar[l.turma][l.mod], pts);
+        });
+
+        const r = document.getElementById('r-placar'); r.innerHTML = "";
+        [...TURMAS].sort((a,b) => soma(placar[b]) - soma(placar[a])).forEach(t => {
+            let v = placar[t];
+            r.innerHTML += `<tr><td style="text-align:left"><b>${t}</b></td><td>${v.vm}</td><td>${v.vf}</td><td>${v.hm}</td><td>${v.hf}</td><td>${v.xd}</td><td>${v.cb}</td><td>${v.qz}</td><td style="font-weight:bold; color:var(--primary)">${soma(v)}</td></tr>`;
+        });
+
+        const lg = document.getElementById('r-logs'); lg.innerHTML = "";
+        db.forEach(l => {
+            lg.innerHTML += `<div style="padding:10px; border-bottom:1px solid #eee; font-size:12px;">
+                <b>${l.turma}</b> | ${l.mod.toUpperCase()} | Pos: ${l.pos == "0" ? "Part." : l.pos+"º"} 
+                <button onclick="removerLog(${l.id})" style="color:red; float:right; border:none; background:none; cursor:pointer;">[EXCLUIR]</button>
+            </div>`;
+        });
+    }
+
+    function soma(o) { return Object.values(o).reduce((a,b) => a+b, 0); }
+    function fecharModal() { document.getElementById('modal').style.display = 'none'; }
+    function removerLog(id) { if(confirm("Remover esta súmula?")) { db = db.filter(x => x.id !== id); localStorage.setItem('it_bp_2026_v5', JSON.stringify(db)); atualizarPlacar(); } }
+    function limpar() { if(confirm("RESTAURAR TUDO? OS DADOS SERÃO PERDIDOS!")) { localStorage.clear(); location.reload(); } }
+
+    window.onload = () => {
+        const grid = document.getElementById('g-s');
+        TURMAS.forEach(t => grid.innerHTML += `<label><input type="checkbox" class="chk-s" value="${t}"> ${t}</label>`);
+        atualizarPlacar();
+    };
+</script>
+</body>
+</html>

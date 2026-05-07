@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Interclasses 2026 - FINAL</title>
+    <style>
+        :root { --primary: #1F4E78; --danger: #dc3545; }
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        /* Cabeçalho e Login */
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 15px; margin-bottom: 20px; }
+        .admin-only { display: none; }
+        
+        /* Botões e Inputs */
+        .tab-btn { padding: 10px; margin-right: 5px; cursor: pointer; border: none; background: #ddd; font-weight: bold; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .btn-acao { background: var(--primary); color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; }
+        
+        /* Tabelas */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background: var(--primary); color: white; }
+        
+        .card { border: 1px solid #ddd; padding: 15px; margin-top: 15px; border-radius: 5px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        input, select { padding: 8px; width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Interclasses 2026</h1>
+        <div id="areaLogin">
+            <input type="password" id="senhaInput" placeholder="Senha Admin" style="width:100px;">
+            <button onclick="logar()" style="cursor:pointer; font-weight:bold;">ENTRAR</button>
+        </div>
+        <div id="areaAdmin" class="admin-only" style="color:red; font-weight:bold;">MODO MESA</div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="mudarAba('aba-placar')">CLASSIFICAÇÃO</button>
+        <button class="tab-btn admin-only" onclick="mudarAba('aba-sorteio')">SORTEIO</button>
+        <button class="tab-btn admin-only" onclick="mudarAba('aba-sumula')">LANÇAR PONTOS</button>
+        <button class="tab-btn admin-only" onclick="mudarAba('aba-logs')">HISTÓRICO</button>
+    </div>
+
+    <div id="aba-placar" class="secao">
+        <table>
+            <thead>
+                <tr><th>Turma</th><th>Vôlei M</th><th>Vôlei F</th><th>Hand M</th><th>Hand F</th><th>Xadrez</th><th>Cubo</th><th>Quiz</th><th>Penal.</th><th>Total</th></tr>
+            </thead>
+            <tbody id="tabelaDados"></tbody>
+        </table>
+    </div>
+
+    <div id="aba-sorteio" class="secao admin-only" style="display:none">
+        <div class="card">
+            <h3>Chaveamento</h3>
+            <div id="checksTurmas" class="grid"></div>
+            <button class="btn-acao" onclick="gerarSorteio()" style="margin-top:10px">SORTEAR AGORA</button>
+            <div id="boxSorteio" style="margin-top:15px; background:#eee; padding:10px;"></div>
+        </div>
+    </div>
+
+    <div id="aba-sumula" class="secao admin-only" style="display:none">
+        <div class="card">
+            <h3>Registrar Resultado</h3>
+            <label>Modalidade:</label>
+            <select id="escolhaMod">
+                <option value="vM">Vôlei Masc</option><option value="vF">Vôlei Fem</option>
+                <option value="hM">Hand Masc</option><option value="hF">Hand Fem</option>
+                <option value="xd">Xadrez</option><option value="cb">Cubo</option><option value="qz">Quiz</option>
+            </select>
+            <div class="grid" style="margin-top:10px">
+                <div>1º (10pts): <select id="selOuro"></select></div>
+                <div>2º (8pts): <select id="selPrata"></select></div>
+                <div>3º (6pts): <select id="selBronze"></select></div>
+            </div>
+            <hr>
+            <label>Penalidade:</label>
+            <div class="grid">
+                <input type="number" id="ptsP" value="0">
+                <select id="turmaP"></select>
+            </div>
+            <button class="btn-acao" onclick="confirmarLancamento()" style="margin-top:10px">SALVAR NA CLASSIFICAÇÃO</button>
+        </div>
+    </div>
+
+    <div id="aba-logs" class="secao admin-only" style="display:none">
+        <div class="card">
+            <h3>Gerenciar Lançamentos</h3>
+            <div id="listaLogs"></div>
+            <button onclick="resetTotal()" style="margin-top:20px; color:red; cursor:pointer;">APAGAR TUDO</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SENHA_MESTRA = "admin123";
+    const TURMAS_BP = ["3º ADM", "3º DS", "2º ADM", "2º DS", "2º RH", "2º LOG", "1º ADM", "1º DS", "1º RH", "1º LOG"];
+    const NOMES_MODS = {vM:"Vôlei M", vF:"Vôlei F", hM:"Hand M", hF:"Hand F", xd:"Xadrez", cb:"Cubo", qz:"Quiz"};
+
+    let bancoDados = JSON.parse(localStorage.getItem('interclasses_final')) || [];
+
+    function logar() {
+        const s = document.getElementById('senhaInput').value;
+        if(s === SENHA_MESTRA) {
+            document.querySelectorAll('.admin-only').forEach(e => e.style.display = 'block');
+            document.getElementById('areaLogin').style.display = 'none';
+            alert("Acesso Mesa Liberado!");
+        } else {
+            alert("Senha Incorreta!");
+        }
+    }
+
+    function mudarAba(id) {
+        document.querySelectorAll('.secao').forEach(s => s.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).style.display = 'block';
+        event.currentTarget.classList.add('active');
+    }
+
+    function confirmarLancamento() {
+        const log = {
+            id: Date.now(),
+            mod: document.getElementById('escolhaMod').value,
+            ouro: document.getElementById('selOuro').value,
+            prata: document.getElementById('selPrata').value,
+            bronze: document.getElementById('selBronze').value,
+            pPts: parseInt(document.getElementById('ptsP').value),
+            pTurma: document.getElementById('turmaP').value
+        };
+        bancoDados.push(log);
+        localStorage.setItem('interclasses_final', JSON.stringify(bancoDados));
+        atualizarTudo();
+        alert("Ponto computado!");
+    }
+
+    function deletarLog(id) {
+        if(confirm("Excluir este ponto?")) {
+            bancoDados = bancoDados.filter(b => b.id !== id);
+            localStorage.setItem('interclasses_final', JSON.stringify(bancoDados));
+            atualizarTudo();
+        }
+    }
+
+    function atualizarTudo() {
+        let scores = {};
+        TURMAS_BP.forEach(t => scores[t] = {vM:0, vF:0, hM:0, hF:0, xd:0, cb:0, qz:0, penal:0});
+
+        bancoDados.forEach(l => {
+            if(l.ouro) scores[l.ouro][l.mod] += 10;
+            if(l.prata) scores[l.prata][l.mod] += 8;
+            if(l.bronze) scores[l.bronze][l.mod] += 6;
+            if(l.pTurma && l.pPts !== 0) scores[l.pTurma].penal += l.pPts;
+        });
+
+        // Tabela Classificação
+        const tb = document.getElementById('tabelaDados');
+        tb.innerHTML = "";
+        let ranking = [...TURMAS_BP].sort((a,b) => total(scores[b]) - total(scores[a]));
+        
+        ranking.forEach(t => {
+            const s = scores[t];
+            tb.innerHTML += `<tr><td><b>${t}</b></td><td>${s.vM}</td><td>${s.vF}</td><td>${s.hM}</td><td>${s.hF}</td><td>${s.xd}</td><td>${s.cb}</td><td>${s.qz}</td><td style="color:red">${s.penal}</td><td><b>${total(s)}</b></td></tr>`;
+        });
+
+        // Lista Histórico
+        const hist = document.getElementById('listaLogs');
+        hist.innerHTML = bancoDados.length ? "" : "Sem registros.";
+        bancoDados.forEach(l => {
+            hist.innerHTML += `<div style="border-bottom:1px solid #ddd; padding:5px; display:flex; justify-content:space-between; align-items:center;">
+                <span>${NOMES_MODS[l.mod]}: 1º ${l.ouro || '-'} | Penal: ${l.pPts} (${l.pTurma})</span>
+                <button onclick="deletarLog(${l.id})" style="background:red; color:white; border:none; padding:3px; cursor:pointer;">X</button>
+            </div>`;
+        });
+    }
+
+    function total(obj) { return Object.values(obj).reduce((a,b) => a+b, 0); }
+
+    function gerarSorteio() {
+        let sel = [];
+        document.querySelectorAll('.chk-t:checked').forEach(c => sel.push(c.value));
+        sel.sort(() => Math.random() - 0.5);
+        let res = "<strong>Cruzamentos:</strong><br>";
+        for(let i=0; i<sel.length; i+=2) {
+            res += `<div style="padding:5px; border-bottom:1px solid #ccc;">${sel[i]} vs ${sel[i+1] || 'BYE (Avança)'}</div>`;
+        }
+        document.getElementById('boxSorteio').innerHTML = res;
+    }
+
+    function resetTotal() { if(confirm("APAGAR TUDO?")) { localStorage.clear(); location.reload(); } }
+
+    // Setup inicial
+    const sO = document.getElementById('selOuro');
+    const sP = document.getElementById('selPrata');
+    const sB = document.getElementById('selBronze');
+    const sT = document.getElementById('turmaP');
+    const gC = document.getElementById('checksTurmas');
+
+    TURMAS_BP.forEach(t => {
+        const opt = `<option value="${t}">${t}</option>`;
+        sO.innerHTML += opt; sP.innerHTML += opt; sB.innerHTML += opt; sT.innerHTML += opt;
+        gC.innerHTML += `<label><input type="checkbox" class="chk-t" value="${t}" checked> ${t}</label>`;
+    });
+    sO.value = ""; sP.value = ""; sB.value = ""; sT.value = "";
+    
+    atualizarTudo();
+</script>
+</body>
+</html>
