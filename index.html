@@ -1,107 +1,335 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>I ETAPA - INTERCLASSES 2026 - ETEC BP</title>
     <style>
-        :root { --primary: #1F4E78; --danger: #e74c3c; --success: #27ae60; --bg: #f4f7f9; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 20px; }
-        .container { max-width: 1100px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); min-height: 85vh; }
-        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 15px; margin-bottom: 20px; }
-        h1 { font-size: 18px; color: var(--primary); text-transform: uppercase; margin: 0; cursor: pointer; user-select: none; }
-        .admin-only { display: none !important; }
-        body.is-admin .admin-only { display: block !important; }
-        body.is-admin #l-z { display: none !important; }
-        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
-        .tab-btn { padding: 12px 20px; border: none; background: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent; }
-        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-        .panel { display: none; }
-        .panel.active { display: block; }
-        table { width: 100%; border-collapse: collapse; background: #fff; }
-        th { background: var(--primary); color: white; padding: 10px; font-size: 11px; }
-        td { padding: 8px; border: 1px solid #eee; text-align: center; font-size: 13px; }
-        .card { background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        .grid-inscricao { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-        .insc-item { display: flex; justify-content: space-between; align-items: center; background: #f1f1f1; padding: 8px; border-radius: 5px; }
-        .bracket-row { background: #f9f9f9; padding: 15px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 9999; }
-        .modal-content { background: #fff; width: 95%; max-width: 900px; max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 8px; }
-        .atleta-row { display: grid; grid-template-columns: 2fr 1fr 2fr 100px; gap: 10px; margin-bottom: 8px; align-items: center; background: #f1f1f1; padding: 5px; border-radius: 4px; }
-        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; }
-        .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 10px; }
-        .btn-win { background: var(--success); color: white; }
-        .btn-main { background: var(--primary); color: white; width: 100%; padding: 15px; }
-        .btn-penalty { background: var(--danger); color: white; }
+      :root {
+        --primary: #ff2c97;
+        --danger: #e74c3c;
+        --success: #27ae60;
+        --bg: #f4f7f9;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: var(--bg);
+        margin: 0;
+        padding: 20px;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        min-height: 85vh;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: 18px;
+        color: var(--primary);
+        text-transform: uppercase;
+        margin: 0;
+        cursor: pointer;
+        user-select: none;
+      }
+      .admin-only {
+        display: none !important;
+      }
+      body.is-admin .admin-only {
+        display: block !important;
+      }
+      body.is-admin #l-z {
+        display: none !important;
+      }
+      .nav-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #ddd;
+      }
+      .tab-btn {
+        padding: 12px 20px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-weight: 600;
+        color: #666;
+        border-bottom: 3px solid transparent;
+      }
+      .tab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+      }
+      th {
+        background: var(--primary);
+        color: white;
+        padding: 10px;
+        font-size: 11px;
+      }
+      td {
+        padding: 8px;
+        border: 1px solid #eee;
+        text-align: center;
+        font-size: 13px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .grid-inscricao {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+      }
+      .insc-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f1f1f1;
+        padding: 8px;
+        border-radius: 5px;
+      }
+      .bracket-row {
+        background: #f9f9f9;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+      .modal-content {
+        background: #fff;
+        width: 95%;
+        max-width: 900px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 25px;
+        border-radius: 8px;
+      }
+      .atleta-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 2fr 100px;
+        gap: 10px;
+        margin-bottom: 8px;
+        align-items: center;
+        background: #f1f1f1;
+        padding: 5px;
+        border-radius: 4px;
+      }
+      input,
+      select {
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      .btn {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 10px;
+      }
+      .btn-win {
+        background: var(--success);
+        color: white;
+      }
+      .btn-main {
+        background: var(--primary);
+        color: white;
+        width: 100%;
+        padding: 15px;
+      }
+      .btn-penalty {
+        background: var(--danger);
+        color: white;
+      }
     </style>
-</head>
-<body id="b">
-
-<div class="container">
-    <header>
+  </head>
+  <body id="b">
+    <div class="container">
+      <header>
         <h1 onclick="backdoor()">I ETAPA - INTERCLASSES 2026 - ETEC BP</h1>
         <div id="l-z">
-            <input type="password" id="pw" placeholder="Senha Mesa">
-            <button onclick="logar()" style="background:var(--primary); color:white; border:none; padding:8px; cursor:pointer; border-radius:4px;">OK</button>
+          <input type="password" id="pw" placeholder="Senha Mesa" />
+          <button
+            onclick="logar()"
+            style="
+              background: var(--primary);
+              color: white;
+              border: none;
+              padding: 8px;
+              cursor: pointer;
+              border-radius: 4px;
+            "
+          >
+            OK
+          </button>
         </div>
-        <div class="admin-only" style="color:var(--danger); font-weight:bold;">MODO NUVEM (V16) ATIVO</div>
-    </header>
-
-    <nav class="nav-tabs">
-        <button class="tab-btn active" onclick="tab(event, 'p-placar')">CLASSIFICAÇÃO</button>
-        <button class="tab-btn admin-only" onclick="tab(event, 'p-chaves')">CHAVEAMENTO / JOGOS</button>
-        <button class="tab-btn admin-only" onclick="tab(event, 'p-config')">HISTÓRICO</button>
-    </nav>
-
-    <div id="p-placar" class="panel active">
-        <div class="card">
-            <table>
-                <thead>
-                    <tr><th>Turma</th><th>Vôlei M</th><th>Vôlei F</th><th>Hand M</th><th>Hand F</th><th>Xadrez</th><th>Cubo</th><th>Quiz</th><th>Total</th></tr>
-                </thead>
-                <tbody id="r-placar"></tbody>
-            </table>
+        <div class="admin-only" style="color: var(--danger); font-weight: bold">
+          MODO ARBITRAGEM ATIVO
         </div>
-    </div>
+      </header>
 
-    <div id="p-chaves" class="panel admin-only">
+      <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="tab(event, 'p-placar')">
+          CLASSIFICAÇÃO
+        </button>
+        <button class="tab-btn admin-only" onclick="tab(event, 'p-chaves')">
+          CHAVEAMENTO / JOGOS
+        </button>
+        <button class="tab-btn admin-only" onclick="tab(event, 'p-config')">
+          HISTÓRICO
+        </button>
+      </nav>
+
+      <div id="p-placar" class="panel active">
         <div class="card">
-            <label>Modalidade Atual:</label>
-            <select id="curMod" onchange="limparArea()">
-                <option value="vm">Voleibol Masc</option><option value="vf">Voleibol Fem</option>
-                <option value="hm">Handebol Masc</option><option value="hf">Handebol Fem</option>
-                <option value="xd">Xadrez</option><option value="cb">Cubo Mágico</option><option value="qz">Quiz</option>
-            </select>
-            <div id="g-insc" class="grid-inscricao" style="margin-top:15px"></div>
-            <button class="btn btn-main" style="margin-top:15px" onclick="sortear()">GERAR CONFRONTOS</button>
+          <table>
+            <thead>
+              <tr>
+                <th>Turma</th>
+                <th>Vôlei M</th>
+                <th>Vôlei F</th>
+                <th>Hand M</th>
+                <th>Hand F</th>
+                <th>Xadrez</th>
+                <th>Cubo</th>
+                <th>Quiz</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="r-placar"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="p-chaves" class="panel admin-only">
+        <div class="card">
+          <label>Modalidade Atual:</label>
+          <select id="curMod" onchange="limparArea()">
+            <option value="vm">Voleibol Masc</option>
+            <option value="vf">Voleibol Fem</option>
+            <option value="hm">Handebol Masc</option>
+            <option value="hf">Handebol Fem</option>
+            <option value="xd">Xadrez</option>
+            <option value="cb">Cubo Mágico</option>
+            <option value="qz">Quiz</option>
+          </select>
+          <div
+            id="g-insc"
+            class="grid-inscricao"
+            style="margin-top: 15px"
+          ></div>
+          <button
+            class="btn btn-main"
+            style="margin-top: 15px"
+            onclick="sortear()"
+          >
+            GERAR CONFRONTOS
+          </button>
         </div>
         <div id="area-j"></div>
-        <div id="next-phase" class="card" style="display:none; border-top: 5px solid var(--success);">
-            <strong>Vencedores:</strong> <span id="pool-v"></span>
-            <button class="btn btn-main" style="background:var(--success); margin-top:10px" onclick="avancar()">AVANÇAR RODADA</button>
+        <div
+          id="next-phase"
+          class="card"
+          style="display: none; border-top: 5px solid var(--success)"
+        >
+          <strong>Vencedores:</strong> <span id="pool-v"></span>
+          <button
+            class="btn btn-main"
+            style="background: var(--success); margin-top: 10px"
+            onclick="avancar()"
+          >
+            AVANÇAR RODADA
+          </button>
         </div>
-    </div>
+      </div>
 
-    <div id="p-config" class="panel admin-only">
+      <div id="p-config" class="panel admin-only">
         <div id="r-logs"></div>
-        <button onclick="resetar()" style="margin-top:40px; color:red; border:none; background:none; cursor:pointer; font-weight:bold;">[Reset Total na Nuvem]</button>
+        <button
+          onclick="resetar()"
+          style="
+            margin-top: 40px;
+            color: red;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: bold;
+          "
+        >
+          [Reset Total]
+        </button>
+      </div>
     </div>
-</div>
 
-<div id="modal" class="modal">
-    <div class="modal-content">
+    <div id="modal" class="modal">
+      <div class="modal-content">
         <h2 id="m-titulo">Súmula</h2>
         <div id="m-corpo"></div>
-        <button class="btn btn-main" style="background:var(--success); margin-top:20px" onclick="salvarSumula()">SALVAR NA NUVEM</button>
-        <button class="btn" style="background:#ccc; margin-top:10px; width:100%" onclick="cl()">CANCELAR</button>
+        <button
+          class="btn btn-main"
+          style="background: var(--success); margin-top: 20px"
+          onclick="salvarSumula()"
+        >
+          SALVAR NA NUVEM
+        </button>
+        <button
+          class="btn"
+          style="background: #ccc; margin-top: 10px; width: 100%"
+          onclick="cl()"
+        >
+          CANCELAR
+        </button>
+      </div>
     </div>
-</div>
 
-<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
 
-<script>
-    const firebaseConfig = {
+    <script>
+      const firebaseConfig = {
         apiKey: "AIzaSyDo8xGi3mlKUVqv16FnUrEYgOUctl3PuGU",
         authDomain: "etecinterclasses.firebaseapp.com",
         databaseURL: "https://etecinterclasses-default-rtdb.firebaseio.com",
@@ -109,71 +337,108 @@
         storageBucket: "etecinterclasses.firebasestorage.app",
         messagingSenderId: "1045700702831",
         appId: "1:1045700702831:web:3d26b7b0f7746f6763d39a",
-        measurementId: "G-MFJ69G47T5"
-    };
+        measurementId: "G-MFJ69G47T5",
+      };
 
-    firebase.initializeApp(firebaseConfig);
-    const dbRef = firebase.database().ref('interclasses_2026');
+      firebase.initializeApp(firebaseConfig);
+      const dbRef = firebase.database().ref("interclasses_2026");
 
-    const TURMAS = ["3º ADM", "3º DS", "2º ADM", "2º DS", "2º RH", "2º LOG", "1º ADM", "1º DS", "1º RH", "1º LOG"];
-    let logs = [];
-    let winners = [];
-    let clicks = 0;
-    let curTEdit = "";
+      const TURMAS = [
+        "3º ADM",
+        "3º DS",
+        "2º ADM",
+        "2º DS",
+        "2º RH",
+        "2º LOG",
+        "1º ADM",
+        "1º DS",
+        "1º RH",
+        "1º LOG",
+      ];
+      let logs = [];
+      let winners = [];
+      let clicks = 0;
+      let curTEdit = "";
 
-    function logar() { if(document.getElementById('pw').value === "admin123") adm(); else alert("Erro"); }
-    function backdoor() { clicks++; if(clicks >= 5) adm(); }
-    function adm() { document.body.classList.add('is-admin'); document.getElementById('l-z').style.display='none'; }
-    function tab(e, id) { 
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); 
-        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active')); 
-        document.getElementById(id).classList.add('active'); e.currentTarget.classList.add('active'); 
-    }
+      function logar() {
+        if (document.getElementById("pw").value === "admin123") adm();
+        else alert("Erro");
+      }
+      function backdoor() {
+        clicks++;
+        if (clicks >= 5) adm();
+      }
+      function adm() {
+        document.body.classList.add("is-admin");
+        document.getElementById("l-z").style.display = "none";
+      }
+      function tab(e, id) {
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((t) => t.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        e.currentTarget.classList.add("active");
+      }
 
-    function limparArea() { document.getElementById('area-j').innerHTML = ""; document.getElementById('next-phase').style.display = "none"; }
+      function limparArea() {
+        document.getElementById("area-j").innerHTML = "";
+        document.getElementById("next-phase").style.display = "none";
+      }
 
-    function sortear() {
+      function sortear() {
         let p = [];
-        const mod = document.getElementById('curMod').value;
-        document.querySelectorAll('.insc-val').forEach(input => {
-            let qtd = parseInt(input.value);
-            let sala = input.getAttribute('data-sala');
-            if(qtd === 1) p.push(sala);
-            if(qtd === 2) { p.push(sala + " (A)"); p.push(sala + " (B)"); }
+        const mod = document.getElementById("curMod").value;
+        document.querySelectorAll(".insc-val").forEach((input) => {
+          let qtd = parseInt(input.value);
+          let sala = input.getAttribute("data-sala");
+          if (qtd === 1) p.push(sala);
+          if (qtd === 2) {
+            p.push(sala + " (A)");
+            p.push(sala + " (B)");
+          }
         });
-        if(p.length < 2) return alert("Mínimo 2 participantes!");
+        if (p.length < 2) return alert("Mínimo 2 participantes!");
         p.sort(() => Math.random() - 0.5);
         winners = [];
         renderMatches(p);
-    }
+      }
 
-    function renderMatches(list) {
+      function renderMatches(list) {
         let h = "<h3>Jogos:</h3>";
-        for(let i=0; i<list.length; i+=2) {
-            let t1 = list[i], t2 = list[i+1] || "BYE";
-            h += `<div class="bracket-row">
+        for (let i = 0; i < list.length; i += 2) {
+          let t1 = list[i],
+            t2 = list[i + 1] || "BYE";
+          h += `<div class="bracket-row">
                 <span><b>${t1}</b> vs <b>${t2}</b></span>
                 <div>
                     <button class="btn" style="background:#eee" onclick="opSum('${t1}')">Súmula</button>
                     <button class="btn btn-win" onclick="regWin(this, '${t1}', '${t2}', ${list.length})">VENCEU</button>
-                    ${t2 !== "BYE" ? `<hr style="margin:5px 0"><button class="btn" style="background:#eee" onclick="opSum('${t2}')">Súmula</button>
-                    <button class="btn btn-win" onclick="regWin(this, '${t2}', '${t1}', ${list.length})">VENCEU</button>` : ''}
+                    ${
+                      t2 !== "BYE"
+                        ? `<hr style="margin:5px 0"><button class="btn" style="background:#eee" onclick="opSum('${t2}')">Súmula</button>
+                    <button class="btn btn-win" onclick="regWin(this, '${t2}', '${t1}', ${list.length})">VENCEU</button>`
+                        : ""
+                    }
                 </div>
             </div>`;
         }
-        document.getElementById('area-j').innerHTML = h;
-    }
+        document.getElementById("area-j").innerHTML = h;
+      }
 
-    function opSum(t) {
+      function opSum(t) {
         curTEdit = t;
-        const mod = document.getElementById('curMod').value;
-        document.getElementById('m-titulo').innerText = "Súmula: " + t;
-        let area = document.getElementById('m-corpo');
+        const mod = document.getElementById("curMod").value;
+        document.getElementById("m-titulo").innerText = "Súmula: " + t;
+        let area = document.getElementById("m-corpo");
         area.innerHTML = "";
-        let qtd = (mod === 'vm' || mod === 'vf' || mod === 'hm' || mod === 'hf') ? 10 : 1;
-        for(let i=1; i<=qtd; i++) {
-            let ex = (mod === 'cb') ? "Tempo" : "Obs";
-            area.innerHTML += `<div class="atleta-row">
+        let qtd =
+          mod === "vm" || mod === "vf" || mod === "hm" || mod === "hf" ? 10 : 1;
+        for (let i = 1; i <= qtd; i++) {
+          let ex = mod === "cb" ? "Tempo" : "Obs";
+          area.innerHTML += `<div class="atleta-row">
                 <input type="text" placeholder="Atleta ${i}" class="a-nome">
                 <input type="number" placeholder="Nº" style="width:60px" class="a-num">
                 <input type="text" placeholder="${ex}" class="a-extra">
@@ -184,81 +449,136 @@
                 </div>
             </div>`;
         }
-        document.getElementById('modal').style.display = 'flex';
-    }
+        document.getElementById("modal").style.display = "flex";
+      }
 
-    function ap(btn) {
-        let input = btn.parentElement.querySelector('.a-pen');
-        let span = btn.parentElement.querySelector('.p-val');
+      function ap(btn) {
+        let input = btn.parentElement.querySelector(".a-pen");
+        let span = btn.parentElement.querySelector(".p-val");
         input.value = parseInt(input.value) - 5;
         span.innerText = input.value;
-    }
+      }
 
-    function salvarSumula() {
+      function salvarSumula() {
         let pen = 0;
-        document.querySelectorAll('.atleta-row').forEach(r => { pen += parseInt(r.querySelector('.a-pen').value); });
-        dbRef.child('logs').push({ t: curTEdit.split(" (")[0], mod: document.getElementById('curMod').value, stat: 'participou', pen: pen, ts: Date.now() });
+        document.querySelectorAll(".atleta-row").forEach((r) => {
+          pen += parseInt(r.querySelector(".a-pen").value);
+        });
+        dbRef
+          .child("logs")
+          .push({
+            t: curTEdit.split(" (")[0],
+            mod: document.getElementById("curMod").value,
+            stat: "participou",
+            pen: pen,
+            ts: Date.now(),
+          });
         cl();
-    }
+      }
 
-    function regWin(btn, g, p, total) {
-        btn.closest('.bracket-row').querySelectorAll('.btn-win').forEach(b => b.disabled = true);
+      function regWin(btn, g, p, total) {
+        btn
+          .closest(".bracket-row")
+          .querySelectorAll(".btn-win")
+          .forEach((b) => (b.disabled = true));
         winners.push(g);
-        let mod = document.getElementById('curMod').value;
-        let st = (total === 2) ? 'vice' : (total <= 4 ? 'semi' : 'participou');
-        if(p !== "BYE") dbRef.child('logs').push({ t: p.split(" (")[0], mod: mod, stat: st, ts: Date.now() });
-        document.getElementById('next-phase').style.display = "block";
-        document.getElementById('pool-v').innerText = winners.join(", ");
-    }
+        let mod = document.getElementById("curMod").value;
+        let st = total === 2 ? "vice" : total <= 4 ? "semi" : "participou";
+        if (p !== "BYE")
+          dbRef
+            .child("logs")
+            .push({ t: p.split(" (")[0], mod: mod, stat: st, ts: Date.now() });
+        document.getElementById("next-phase").style.display = "block";
+        document.getElementById("pool-v").innerText = winners.join(", ");
+      }
 
-    function avancar() {
-        if(winners.length === 1) {
-            dbRef.child('logs').push({ t: winners[0].split(" (")[0], mod: document.getElementById('curMod').value, stat: 'campeao', ts: Date.now() });
-            limparArea();
+      function avancar() {
+        if (winners.length === 1) {
+          dbRef
+            .child("logs")
+            .push({
+              t: winners[0].split(" (")[0],
+              mod: document.getElementById("curMod").value,
+              stat: "campeao",
+              ts: Date.now(),
+            });
+          limparArea();
         } else {
-            let next = [...winners]; winners = []; renderMatches(next);
-            document.getElementById('next-phase').style.display = "none";
+          let next = [...winners];
+          winners = [];
+          renderMatches(next);
+          document.getElementById("next-phase").style.display = "none";
         }
-    }
+      }
 
-    dbRef.child('logs').on('value', (snap) => {
-        logs = snap.val() ? Object.entries(snap.val()).map(([id, val]) => ({id, ...val})) : [];
+      dbRef.child("logs").on("value", (snap) => {
+        logs = snap.val()
+          ? Object.entries(snap.val()).map(([id, val]) => ({ id, ...val }))
+          : [];
         up();
-    });
+      });
 
-    function up() {
-        let sc = {}; TURMAS.forEach(t => sc[t] = {vm:0, vf:0, hm:0, hf:0, xd:0, cb:0, qz:0, p:0});
+      function up() {
+        let sc = {};
+        TURMAS.forEach(
+          (t) =>
+            (sc[t] = { vm: 0, vf: 0, hm: 0, hf: 0, xd: 0, cb: 0, qz: 0, p: 0 }),
+        );
         let bzMap = {};
-        logs.sort((a,b) => a.ts - b.ts).forEach(l => {
+        logs
+          .sort((a, b) => a.ts - b.ts)
+          .forEach((l) => {
             let pts = 4;
-            if(l.stat === 'campeao') pts = 10; 
-            else if(l.stat === 'vice') pts = 8;
-            else if(l.stat === 'semi') {
-                if(!bzMap[l.mod]) { pts = 6; bzMap[l.mod] = true; } 
-                else pts = 4;
+            if (l.stat === "campeao") pts = 10;
+            else if (l.stat === "vice") pts = 8;
+            else if (l.stat === "semi") {
+              if (!bzMap[l.mod]) {
+                pts = 6;
+                bzMap[l.mod] = true;
+              } else pts = 4;
             }
-            if(sc[l.t]) {
-                if(['xd','qz','cb'].includes(l.mod)) sc[l.t][l.mod] += pts;
-                else sc[l.t][l.mod] = Math.max(sc[l.t][l.mod], pts);
-                sc[l.t].p += l.pen || 0;
+            if (sc[l.t]) {
+              if (["xd", "qz", "cb"].includes(l.mod)) sc[l.t][l.mod] += pts;
+              else sc[l.t][l.mod] = Math.max(sc[l.t][l.mod], pts);
+              sc[l.t].p += l.pen || 0;
             }
-        });
-        const r = document.getElementById('r-placar'); r.innerHTML = "";
-        [...TURMAS].sort((a,b) => (tot(sc[b])+sc[b].p) - (tot(sc[a])+sc[a].p)).forEach(t => {
+          });
+        const r = document.getElementById("r-placar");
+        r.innerHTML = "";
+        [...TURMAS]
+          .sort((a, b) => tot(sc[b]) + sc[b].p - (tot(sc[a]) + sc[a].p))
+          .forEach((t) => {
             let v = sc[t];
-            r.innerHTML += `<tr><td style="text-align:left"><b>${t}</b></td><td>${v.vm}</td><td>${v.vf}</td><td>${v.hm}</td><td>${v.hf}</td><td>${v.xd}</td><td>${v.cb}</td><td>${v.qz}</td><td style="font-weight:bold">${tot(v)+v.p}</td></tr>`;
-        });
-        document.getElementById('r-logs').innerHTML = logs.map(l => `<div style="padding:5px; border-bottom:1px solid #eee;">${l.t} - ${l.mod.toUpperCase()} (${l.stat}) <button onclick="del('${l.id}')">X</button></div>`).join("");
-    }
+            r.innerHTML += `<tr><td style="text-align:left"><b>${t}</b></td><td>${v.vm}</td><td>${v.vf}</td><td>${v.hm}</td><td>${v.hf}</td><td>${v.xd}</td><td>${v.cb}</td><td>${v.qz}</td><td style="font-weight:bold">${tot(v) + v.p}</td></tr>`;
+          });
+        document.getElementById("r-logs").innerHTML = logs
+          .map(
+            (l) =>
+              `<div style="padding:5px; border-bottom:1px solid #eee;">${l.t} - ${l.mod.toUpperCase()} (${l.stat}) <button onclick="del('${l.id}')">X</button></div>`,
+          )
+          .join("");
+      }
 
-    function tot(o) { return o.vm + o.vf + o.hm + o.hf + o.xd + o.cb + o.qz; }
-    function del(id) { if(confirm("Excluir?")) dbRef.child('logs').child(id).remove(); }
-    function cl() { document.getElementById('modal').style.display = 'none'; }
-    function resetar() { if(confirm("ZERAR?")) dbRef.remove(); }
+      function tot(o) {
+        return o.vm + o.vf + o.hm + o.hf + o.xd + o.cb + o.qz;
+      }
+      function del(id) {
+        if (confirm("Excluir?")) dbRef.child("logs").child(id).remove();
+      }
+      function cl() {
+        document.getElementById("modal").style.display = "none";
+      }
+      function resetar() {
+        if (confirm("ZERAR?")) dbRef.remove();
+      }
 
-    window.onload = () => {
-        TURMAS.forEach(t => document.getElementById('g-insc').innerHTML += `<div class="insc-item"><span>${t}</span><select class="insc-val" data-sala="${t}"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>`);
-    };
-</script>
-</body>
+      window.onload = () => {
+        TURMAS.forEach(
+          (t) =>
+            (document.getElementById("g-insc").innerHTML +=
+              `<div class="insc-item"><span>${t}</span><select class="insc-val" data-sala="${t}"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>`),
+        );
+      };
+    </script>
+  </body>
 </html>
